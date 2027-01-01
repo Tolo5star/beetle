@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 620" role="img" aria-label="Beetle circuit diagram: the Arduino connects to an LCD over I2C and to a motor driver on pin 7">
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#222}.h{font-size:24px;font-weight:bold}.t{font-size:18px;font-weight:bold}.s{font-size:15px;fill:#555}.p{font-size:15px;font-weight:bold}</style>
+<rect width="1030" height="620" rx="14" fill="#fff"/>
+<text x="40" y="48" class="h">Beetle's wiring</text>
+<rect x="40" y="240" width="180" height="100" rx="12" fill="#eef2f7" stroke="#5b6b7f" stroke-width="2.5"/>
+<text x="130.0" y="280" class="t" text-anchor="middle">Computer</text>
+<text x="130.0" y="302" class="s" text-anchor="middle">runs the AI</text>
+<rect x="330" y="80" width="200" height="370" rx="12" fill="#e3f3f5" stroke="#16808c" stroke-width="2.5"/>
+<text x="400" y="250" class="t" text-anchor="middle">Arduino</text>
+<text x="400" y="272" class="s" text-anchor="middle">UNO R4 Minima</text>
+<rect x="690" y="80" width="230" height="200" rx="12" fill="#e6f4e6" stroke="#3b8b45" stroke-width="2.5"/>
+<text x="835" y="170" class="t" text-anchor="middle">LCD 16x2</text>
+<text x="835" y="192" class="s" text-anchor="middle">I2C, address 0x27</text>
+<rect x="690" y="320" width="150" height="130" rx="12" fill="#fdeede" stroke="#c9731a" stroke-width="2.5"/>
+<text x="780" y="385" class="t" text-anchor="middle">Motor</text><text x="780" y="405" class="t" text-anchor="middle">driver</text>
+<rect x="690" y="520" width="150" height="66" rx="12" fill="#f6e9f7" stroke="#8a4a94" stroke-width="2.5"/>
+<text x="765.0" y="550" class="t" text-anchor="middle">Motor power</text>
+<text x="765.0" y="572" class="s" text-anchor="middle">separate supply</text>
+<path d="M220 290 H330" fill="none" stroke="#7a4fc0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="275" y="280" class="s" text-anchor="middle">USB</text>
+<path d="M530 120 H690" fill="none" stroke="#d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M530 160 H690" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M530 200 H690" fill="none" stroke="#2673c9" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M530 240 H690" fill="none" stroke="#2a9d4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M530 350 H690" fill="none" stroke="#f08a1c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M530 420 H690" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M720 450 V520" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M810 450 V520" fill="none" stroke="#d33" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M840 350 H925" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M840 420 H925" fill="none" stroke="#222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="945" cy="385" r="46" fill="#fff6d6" stroke="#b08a00" stroke-width="2.5"/><text x="945" y="391" class="t" text-anchor="middle">Motor</text><text x="945" y="452" class="s" text-anchor="middle">moves the legs</text>
+<circle cx="530" cy="120" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="516" y="125" class="p" text-anchor="end">5V</text>
+<circle cx="530" cy="160" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="516" y="165" class="p" text-anchor="end">GND</text>
+<circle cx="530" cy="200" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="516" y="205" class="p" text-anchor="end">SDA</text>
+<circle cx="530" cy="240" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="516" y="245" class="p" text-anchor="end">SCL</text>
+<circle cx="530" cy="350" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="516" y="355" class="p" text-anchor="end">7</text>
+<circle cx="530" cy="420" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="516" y="425" class="p" text-anchor="end">GND</text>
+<circle cx="690" cy="120" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="704" y="125" class="p" text-anchor="start">VCC</text>
+<circle cx="690" cy="160" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="704" y="165" class="p" text-anchor="start">GND</text>
+<circle cx="690" cy="200" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="704" y="205" class="p" text-anchor="start">SDA</text>
+<circle cx="690" cy="240" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="704" y="245" class="p" text-anchor="start">SCL</text>
+<circle cx="690" cy="350" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="704" y="355" class="p" text-anchor="start">IN</text>
+<circle cx="690" cy="420" r="6" fill="#fff" stroke="#333" stroke-width="2.5"/>
+<text x="704" y="425" class="p" text-anchor="start">GND</text>
+<text x="610" y="340" class="s" text-anchor="middle">walk signal</text><text x="610" y="442" class="s" text-anchor="middle">shared ground</text>
+<text x="706" y="490" class="t" text-anchor="end">−</text><text x="824" y="490" class="t">+</text>
+<text x="40" y="545" class="s">Connections on the motor side depend on the driver you use,</text><text x="40" y="565" class="s">so check its datasheet.</text>
+</svg>

@@ -44,6 +44,8 @@ The Arduino ends every walk after 2 seconds by itself, even if the computer cras
 
 ### Wiring
 
+![Circuit diagram: the LCD connects to the Arduino's 5V, GND, SDA and SCL pins, and the motor driver to pin 7 and GND](images/circuit.svg)
+
 | From | To |
 |---|---|
 | LCD SDA and SCL | Arduino SDA and SCL |
