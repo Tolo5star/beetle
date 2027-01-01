@@ -107,6 +107,24 @@ def load_listener():
         return None
 
 
+def load_speaker():
+    """Get Beetle's voice ready. Without it, replies are only shown."""
+    try:
+        from speak import Speaker
+
+        return Speaker()
+    except Exception as error:
+        print(f"Beetle can't speak, so just read its replies. ({error})")
+        return None
+
+
+def say(speaker, reply, mood):
+    try:
+        speaker.say(reply, mood)
+    except Exception as error:
+        print(f"Beetle lost its voice: {error}")
+
+
 def hear(listener):
     try:
         text = listener.listen()
@@ -130,20 +148,24 @@ def think(history):
     )
     answer = json.loads(response.message.content)
     mood = answer["mood"] if answer["mood"] in MOODS else "neutral"
-    return answer["reply"], mood, must_walk or answer["walk"] is True
+    return plain_reply(answer["reply"]), mood, must_walk or answer["walk"] is True
+
+
+def plain_reply(reply):
+    """Keep only characters the screen can show and the voice can say."""
+    reply = reply.translate(str.maketrans("\u2018\u2019\u201c\u201d\u2013\u2014", "''\"\"--", "*_"))
+    return " ".join(reply.encode("ascii", "ignore").decode().split())
 
 
 def act(board, reply, mood, walk):
     """Show the mood, start the legs, then send the reply for the screen."""
-    line = reply.translate(str.maketrans("\u2018\u2019\u201c\u201d\u2013\u2014", "''\"\"--"))
-    line = " ".join(line.split()).encode("ascii", "ignore")[:MAX_TEXT]
     board.write(MOODS[mood].encode())
     if walk:
         board.write(WALK)  # the Arduino stops the legs itself after 2 seconds
-    board.write(TEXT + line + b"\n")
+    board.write(TEXT + reply.encode()[:MAX_TEXT] + b"\n")
 
 
-def talk(board, listener):
+def talk(board, listener, speaker):
     history = []
     print('Beetle is awake! Say or type "stop" to stop the legs, or "quit" to leave.')
     if listener:
@@ -151,6 +173,8 @@ def talk(board, listener):
 
     while True:
         text = input("You > ").strip()
+        if speaker:
+            speaker.hush()  # so the microphone doesn't hear Beetle
         if not text and listener:
             text = hear(listener)
         if plain_words(text) == ["quit"]:
@@ -179,6 +203,8 @@ def talk(board, listener):
 
         print(f"Beetle ({mood}{', walking' if walk else ''}) > {reply}")
         act(board, reply, mood, walk)
+        if speaker:
+            say(speaker, reply, mood)
 
 
 def main():
@@ -186,9 +212,10 @@ def main():
         print("Waking Beetle up...")
         load_model()
         listener = load_listener()
+        speaker = load_speaker()
         time.sleep(2)  # give the connection a moment
         try:
-            talk(board, listener)
+            talk(board, listener, speaker)
             board.write(STOP)
         except (KeyboardInterrupt, EOFError):
             board.write(STOP)  # never leave the legs running
