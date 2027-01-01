@@ -11,10 +11,10 @@ MODEL = "en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx"
 # How each mood sounds: (pitch, speed), where 1.0 is the original human voice.
 # A higher pitch sounds smaller and cuter.
 MOOD_VOICE = {
-    "neutral": (1.32, 1.0),
-    "happy": (1.42, 1.1),
-    "angry": (1.22, 1.2),
-    "sleepy": (1.25, 0.75),
+    "neutral": (1.32, 0.82),
+    "happy": (1.42, 0.9),
+    "angry": (1.22, 0.95),
+    "sleepy": (1.25, 0.65),
 }
 
 

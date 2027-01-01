@@ -2,7 +2,7 @@
 //
 // Commands over USB serial:
 //   n h a s    mood: neutral, happy, angry, sleepy
-//   w          walk (stops by itself after WALK_TIME)
+//   w          walk in the style of the current mood (stops after WALK_TIME)
 //   x          stop walking now
 //   ?          report the motor pin, for troubleshooting
 //   tHello\n   scroll "Hello" across the screen, then show the eyes again
@@ -24,6 +24,16 @@ const int WIDTH = 16;
 const int MAX_TEXT = 120;
 
 const int NEUTRAL = 0, HAPPY = 1, ANGRY = 2, SLEEPY = 3;
+
+// How each mood walks, in ms: motor on, off, on, off... repeated until WALK_TIME.
+// Pauses under about 100 ms are hard to see, because the legs keep coasting.
+const int GAIT_STEPS = 6;
+const unsigned int GAITS[4][GAIT_STEPS] = {
+  {2000},                      // neutral: steady
+  {180, 120, 180, 320},        // happy: skipping, hop-hop ... hop-hop
+  {350, 250, 350, 250, 800},   // angry: stomp, stomp, CHARGE
+  {250, 600}                   // sleepy: one slow step at a time
+};
 
 // Left eye only: top-left, top-right, bottom-left, bottom-right
 const byte faces[4][4][8] = {
@@ -58,6 +68,7 @@ int mood = NEUTRAL;
 // Walking
 bool walking = false;
 unsigned long walkStarted = 0;
+int gait = NEUTRAL;     // the mood when the walk started
 
 // Blinking
 bool eyesClosed = false;
@@ -77,17 +88,40 @@ int textStart = 0;    // column where the text begins; goes negative as it scrol
 
 // ---------- Walking ----------
 
+void setMotor(bool on) {
+  digitalWrite(MOTOR, on ? HIGH : LOW);
+  digitalWrite(LED_BUILTIN, on ? HIGH : LOW);
+}
+
 void stopWalking() {
-  digitalWrite(MOTOR, LOW);
-  digitalWrite(LED_BUILTIN, LOW);
   walking = false;
+  setMotor(false);
 }
 
 void startWalking() {
-  digitalWrite(MOTOR, HIGH);
-  digitalWrite(LED_BUILTIN, HIGH);
+  gait = mood;
   walking = true;
   walkStarted = millis();
+  setMotor(true);
+}
+
+// Is the motor meant to be on at this point in the walk?
+bool gaitIsOn(int g, unsigned long elapsed) {
+  unsigned long total = 0;
+  for (int i = 0; i < GAIT_STEPS; i++) total += GAITS[g][i];
+  elapsed %= total;
+  for (int i = 0; i < GAIT_STEPS; i++) {
+    if (elapsed < GAITS[g][i]) return i % 2 == 0;
+    elapsed -= GAITS[g][i];
+  }
+  return false;
+}
+
+void updateWalk() {
+  if (!walking) return;
+  unsigned long elapsed = millis() - walkStarted;
+  if (elapsed >= WALK_TIME) stopWalking();   // safety limit, whatever the mood
+  else setMotor(gaitIsOn(gait, elapsed));
 }
 
 // ---------- Eyes ----------
@@ -232,7 +266,7 @@ void setup() {
 }
 
 void loop() {
-  if (walking && millis() - walkStarted >= WALK_TIME) stopWalking();
+  updateWalk();
   readSerial();
   updateScreen();
 }
