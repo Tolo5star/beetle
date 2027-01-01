@@ -1,36 +1,41 @@
-"""Beetle's voice, using the speech built into Windows."""
-from xml.sax.saxutils import escape
+"""Beetle's voice, made entirely on this computer."""
+import numpy as np
+import sounddevice as sd
+from huggingface_hub import hf_hub_download
+from piper import PiperVoice, SynthesisConfig
 
-import win32com.client
+# The voice is downloaded once, the first time Beetle speaks.
+REPO = "rhasspy/piper-voices"
+MODEL = "en/en_US/hfc_female/medium/en_US-hfc_female-medium.onnx"
 
-# How each mood sounds: (pitch, speed), both from -10 to 10.
+# How each mood sounds: (pitch, speed), where 1.0 is the original human voice.
+# A higher pitch sounds smaller and cuter.
 MOOD_VOICE = {
-    "neutral": (6, 1),
-    "happy": (9, 2),
-    "angry": (1, 3),
-    "sleepy": (3, -3),
+    "neutral": (1.32, 1.0),
+    "happy": (1.42, 1.1),
+    "angry": (1.22, 1.2),
+    "sleepy": (1.25, 0.75),
 }
-
-# Options for Windows' Speak()
-ASYNC = 1      # return at once, so Beetle can walk while talking
-INTERRUPT = 2  # drop whatever is still being said
-IS_XML = 8
 
 
 class Speaker:
     def __init__(self):
-        self.voice = win32com.client.Dispatch("SAPI.SpVoice")
-        english = self.voice.GetVoices("Language=409")
-        for i in range(english.Count):
-            if "Zira" in english.Item(i).GetDescription():
-                self.voice.Voice = english.Item(i)
-
-    def say(self, text, mood):
-        pitch, speed = MOOD_VOICE[mood]
-        self.voice.Speak(
-            f'<pitch absmiddle="{pitch}"><rate absspeed="{speed}">{escape(text)}</rate></pitch>',
-            ASYNC | INTERRUPT | IS_XML,
+        self.voice = PiperVoice.load(
+            hf_hub_download(REPO, MODEL), hf_hub_download(REPO, MODEL + ".json")
         )
 
+    def make(self, text, mood):
+        """Return the spoken text as sound, and the rate to play it at."""
+        pitch, speed = MOOD_VOICE[mood]
+        # Playing sound faster raises its pitch, so speak slower to make up for it.
+        config = SynthesisConfig(length_scale=pitch / speed)
+        parts = list(self.voice.synthesize(text, syn_config=config))
+        sound = np.concatenate([part.audio_float_array for part in parts])
+        return sound, int(parts[0].sample_rate * pitch)
+
+    def say(self, text, mood):
+        sound, rate = self.make(text, mood)
+        sd.play(sound, rate)  # returns at once, so Beetle can walk while talking
+
     def hush(self):
-        self.voice.Speak("", ASYNC | INTERRUPT)
+        sd.stop()

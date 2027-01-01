@@ -4,4 +4,4 @@ platformio
 ollama
 faster-whisper
 sounddevice
-pywin32; sys_platform == "win32"
+piper-tts
