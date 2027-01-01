@@ -1,0 +1,4 @@
+pyserial
+pyfirmata2
+platformio
+ollama
