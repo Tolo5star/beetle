@@ -9,7 +9,9 @@ from serial.tools import list_ports
 MODEL = "llama3.2"
 MOODS = {"neutral": "n", "happy": "h", "angry": "a", "sleepy": "s"}
 WALK, STOP, TEXT = b"w", b"x", b"t"
-STOP_WORDS = {"stop", "x", "halt", "freeze"}  # sent straight away, without the AI
+# Messages made only of these words stop the legs straight away, without the AI.
+STOP_WORDS = {"stop", "x", "halt", "freeze"}
+STOP_EXTRAS = {"beetle", "please", "now", "walking", "moving"}
 # Clear orders to walk always work; the AI decides about everything else.
 WALK_ORDER = re.compile(
     r"(hey |ok |okay )?(beetle )?(please )?((can|could|will) you )?(please )?"
@@ -37,9 +39,18 @@ Remember what the person told you earlier, such as their name."""
 
 
 
+def plain_words(text):
+    """Lower case, without punctuation: "Stop, Beetle!" becomes ["stop", "beetle"]."""
+    return re.sub(r"[^a-z0-9 ]", " ", text.lower().replace("'", "")).split()
+
+
 def is_walk_order(text):
-    words = re.sub(r"[^a-z ]", " ", text.lower().replace("'", ""))
-    return WALK_ORDER.fullmatch(" ".join(words.split())) is not None
+    return WALK_ORDER.fullmatch(" ".join(plain_words(text))) is not None
+
+
+def is_stop_order(text):
+    words = set(plain_words(text))
+    return bool(words & STOP_WORDS) and words <= STOP_WORDS | STOP_EXTRAS
 
 
 def answer_shape(must_walk):
@@ -85,6 +96,29 @@ def load_model():
         raise SystemExit(f"Ollama error: {error.error}\nTry: ollama pull {MODEL}")
 
 
+def load_listener():
+    """Get the microphone ready. Without it, Beetle still works by typing."""
+    try:
+        from listen import Listener
+
+        return Listener()
+    except Exception as error:
+        print(f"Voice is off, so please type instead. ({error})")
+        return None
+
+
+def hear(listener):
+    try:
+        text = listener.listen()
+    except (KeyboardInterrupt, EOFError):
+        raise
+    except Exception as error:
+        print(f"The microphone isn't working: {error}")
+        return ""
+    print(f"You said > {text}" if text else "I didn't hear anything. Try again.")
+    return text
+
+
 def think(history):
     must_walk = is_walk_order(history[-1]["content"])
     response = chat(
@@ -109,16 +143,19 @@ def act(board, reply, mood, walk):
     board.write(TEXT + line + b"\n")
 
 
-def talk(board):
+def talk(board, listener):
     history = []
-    print('Beetle is awake! Type "stop" to stop the legs, or "quit" to leave.')
+    print('Beetle is awake! Say or type "stop" to stop the legs, or "quit" to leave.')
+    if listener:
+        print("Press Enter to talk, or just type.")
 
     while True:
         text = input("You > ").strip()
-        command = text.lower().rstrip("!.")
-        if command == "quit":
+        if not text and listener:
+            text = hear(listener)
+        if plain_words(text) == ["quit"]:
             break
-        if command in STOP_WORDS:
+        if is_stop_order(text):
             board.write(STOP)
             print("Legs stopped.")
             continue
@@ -148,9 +185,10 @@ def main():
     with open_board() as board:
         print("Waking Beetle up...")
         load_model()
+        listener = load_listener()
         time.sleep(2)  # give the connection a moment
         try:
-            talk(board)
+            talk(board, listener)
             board.write(STOP)
         except (KeyboardInterrupt, EOFError):
             board.write(STOP)  # never leave the legs running

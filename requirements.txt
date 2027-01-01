@@ -2,3 +2,5 @@ pyserial
 pyfirmata2
 platformio
 ollama
+faster-whisper
+sounddevice
